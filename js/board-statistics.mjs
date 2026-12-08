@@ -1,5 +1,28 @@
 import { displayError } from "./ui-popups.mjs";
 
+export function dealHighCardPoints(deal)
+{
+	var seen = new Set();
+	var valid = Array.isArray(deal) && deal.length==4 && deal.every(function(hand)
+	{
+		if (typeof hand!="string") return false;
+		var suits = hand.split(".");
+		if (suits.length!=4 || suits.join("").length!=13) return false;
+		return suits.every(function(suit,index)
+		{
+			return /^[AKQJT2-9]*$/.test(suit) && [...suit].every(function(card)
+			{
+				var key = index+card;
+				if (seen.has(key)) return false;
+				seen.add(key);
+				return true;
+			});
+		});
+	});
+	if (!valid) return null;
+	return deal.map(hand => [...hand].reduce((sum,card) => sum + (({A:4,K:3,Q:2,J:1})[card] || 0),0));
+}
+
 export function calculateBoardStatistics(boards)
 {
 	function choose(n, k)
@@ -38,24 +61,8 @@ export function calculateBoardStatistics(boards)
 	boards.forEach(function(board)
 	{
 		var deal = board.Deal;
-		var seen = new Set();
-		var valid = Array.isArray(deal) && deal.length==4 && deal.every(function(hand)
-		{
-			if (typeof hand!="string") return false;
-			var suits = hand.split(".");
-			if (suits.length!=4 || suits.join("").length!=13) return false;
-			return suits.every(function(suit,index)
-			{
-				return /^[AKQJT2-9]*$/.test(suit) && [...suit].every(function(card)
-				{
-					var key = index+card;
-					if (seen.has(key)) return false;
-					seen.add(key);
-					return true;
-				});
-			});
-		});
-		if (!valid)
+		var handPoints = dealHighCardPoints(deal);
+		if (!handPoints)
 		{
 			excludedBoards++;
 			return;
@@ -65,7 +72,7 @@ export function calculateBoardStatistics(boards)
 		{
 			var shape = hand.split(".").map(suit => suit.length).sort((a,b) => b-a).join("-");
 			byShape.get(shape).count++;
-			for (var card of hand) points[position] += ({A:4,K:3,Q:2,J:1})[card] || 0;
+			points[position] += handPoints[position];
 		});
 	});
 	var hands = validBoards*4;

@@ -116,6 +116,14 @@ up to the most boards actually played by any pair. Equal board counts require
 no compensation, even when every pair sits out. Actual played-board counts
 and percentages remain unchanged.
 
+### Pair high-card points
+The pair analysis shows the high-card points held by each player and their
+combined total. The selected seat assignment determines the players' seats
+when the pair changes direction. Percentages are based on all 40 high-card
+points per counted board. Only boards with a complete, valid deal and
+a played contract (including passed-out boards) are counted; sit-outs and
+results without a played contract are reported separately.
+
 ### Traveller conversion and XML
 The BBO CSV and DBF Traveller converters in `scripts/` write the existing BSOL
 Traveller JSON and a sibling USEBIO 1.2 XML file. The DBF converter also accepts

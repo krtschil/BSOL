@@ -939,8 +939,14 @@ textarea:focus-visible,
 }
 
 #player_direction {
-  float:left;
   display:none;
+  margin-bottom:6px;
+}
+
+#player_direction::after {
+  content:"";
+  display:block;
+  clear:both;
 }
 
 #first_player_name {
@@ -1880,9 +1886,21 @@ table.ranking th {
   gap:12px;
 }
 
+.pair-analysis-summary {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+}
+
+#pairHcp table.ranking th,
+#pairHcp table.ranking td {
+  border:1px solid #aaa;
+}
+
 #pairHcpNote {
   max-width:260px;
   font-size:12px;
+  margin-top:8px;
 }
 
 .inlr13 {

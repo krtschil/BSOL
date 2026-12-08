@@ -1,6 +1,7 @@
 /* UI localization */
 import { showBoardStatistics } from "./board-statistics.mjs";
 import { isIndividual } from './participants.mjs';
+import { getPlayerInfo, showPairHighCardPoints } from './ranking.mjs';
 
 function forkSourcesText(l) {
 	return l === "de" ? "GitHub-Quellen dieses Forks" : "GitHub source of this fork";
@@ -258,6 +259,9 @@ export function changeLanguage(l) {
 	document.getElementById("closeBoardStatistics").textContent = l=="de" ? "Schließen" : "Close";
 	if (document.getElementById("boardStatistics").hidden===false)
 		showBoardStatistics(l);
+	if (document.getElementById("pairHcp").hidden===false)
+		showPairHighCardPoints(g_travellers.event.board,g_hands.boards,
+			getPlayerInfo(g_hands.pair_number,g_hands.direction),l);
 }
 
 

@@ -1873,6 +1873,18 @@ table.ranking th {
   float:left;
 }
 
+.pair-analysis-summaries {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-start;
+  gap:12px;
+}
+
+#pairHcpNote {
+  max-width:260px;
+  font-size:12px;
+}
+
 .inlr13 {
   float:left;
   display:none;

@@ -8,6 +8,7 @@ import './import.mjs';
 import { comparePairNumbers, played, getContractType, validContract, passed, convertAdjustmentToCrossImps, isValidCrossImps, scoreContainsAdjustment, convertScoreToImps, substituteSuitSymbol, matchPointPercentage } from './scoring.mjs';
 import { hideAllPopups, showNames, hide } from './ui-popups.mjs';
 import { isIndividual, playerSeat, sidePlayers, playerName, sideNames } from './participants.mjs';
+import { dealHighCardPoints } from './board-statistics.mjs';
 
 export function comparePositions(a,b)
 {
@@ -1364,6 +1365,59 @@ export function getPlayerAndRole(info,tline)
 	return prole;
 }
 
+export function calculatePairHighCardPoints(boards,hands,info)
+{
+	var result = {player1:0, player2:0, validBoards:0, excludedBoards:0, unplayedBoards:0};
+	var handByBoard = new Map(hands.map(hand => [String(hand.board).split(".").join(""),hand]));
+	for (var board of boards)
+	{
+		var line = board.traveller_line.find(tline => getPlayerAndRole(info,tline).found);
+		if (!line) continue;
+		if (line.contract=="NP" || !played(line))
+		{
+			result.unplayedBoards++;
+			continue;
+		}
+		var hand = handByBoard.get(String(board.board_no).split(".").join(""));
+		var points = dealHighCardPoints(hand?.Deal);
+		if (!points)
+		{
+			result.excludedBoards++;
+			continue;
+		}
+		var direction = getPlayerAndRole(info,line).tdirection;
+		var firstSeat = direction==1
+			? (info.singleWinner && document.getElementById("pdiroptSE").checked ? 2 : 0)
+			: (info.singleWinner && document.getElementById("pdiroptNW").checked ? 3 : 1);
+		result.player1 += points[firstSeat];
+		result.player2 += points[(firstSeat+2)%4];
+		result.validBoards++;
+	}
+	return result;
+}
+
+export function showPairHighCardPoints(boards,hands,info,displayLanguage = language)
+{
+	var stats = calculatePairHighCardPoints(boards,hands,info);
+	var de = displayLanguage=="de";
+	document.getElementById("pairHcpTitle").textContent = de ? "Figurenpunkte" : "High-card points";
+	document.getElementById("pairHcpPlayer1").textContent = info.player1;
+	document.getElementById("pairHcpPlayer2").textContent = info.player2;
+	document.getElementById("pairHcpTotalLabel").textContent = de ? "Summe" : "Total";
+	document.getElementById("pairHcpValue1").textContent = stats.validBoards ? stats.player1 : "–";
+	document.getElementById("pairHcpValue2").textContent = stats.validBoards ? stats.player2 : "–";
+	document.getElementById("pairHcpTotal").textContent = stats.validBoards ? stats.player1+stats.player2 : "–";
+	var percent = value => stats.validBoards
+		? (100*value/(40*stats.validBoards)).toLocaleString(de ? "de-DE" : "en-GB", {minimumFractionDigits:1, maximumFractionDigits:1}) + " %"
+		: "–";
+	document.getElementById("pairHcpPercent1").textContent = percent(stats.player1);
+	document.getElementById("pairHcpPercent2").textContent = percent(stats.player2);
+	document.getElementById("pairHcpPercentTotal").textContent = percent(stats.player1+stats.player2);
+	document.getElementById("pairHcpNote").textContent = de
+		? stats.validBoards + " berücksichtigte Boards; " + stats.excludedBoards + " ohne vollständige/gültige Kartenverteilung; " + stats.unplayedBoards + " spielfrei oder ohne gespielten Kontrakt. Prozentanteil aller Figurenpunkte der berücksichtigten Boards."
+		: stats.validBoards + " boards counted; " + stats.excludedBoards + " without a complete/valid deal; " + stats.unplayedBoards + " sit-outs or without a played contract. Percentages are shares of all high-card points on the counted boards.";
+}
+
 export function setupRanking(keepScrollSetting)
 {
 	g_sessionMode = "ranking";
@@ -2381,6 +2435,7 @@ export function setupScorecard(keepScrollSetting)
 	document.getElementById("teamScoring").style.display = g_eventType=="Teams" ? "" : "none";
 	document.getElementById("scoring").parentElement.style.display = g_eventType=="Teams" ? "none" : "";
 	document.getElementById("scoring_summary").parentElement.style.display = g_eventType=="Teams" ? "none" : "";
+	document.getElementById("pairHcp").hidden = g_eventType=="Teams" || isIndividual();
 	document.getElementById("scores").style.maxWidth = g_eventType=="Teams" ? "calc(100vw - 4rem)" : "";
 	document.getElementById("scores").style.overflowX = g_eventType=="Teams" ? "auto" : "";
 	if (g_eventType=="Teams")
@@ -2475,6 +2530,7 @@ export function setupScorecard(keepScrollSetting)
 		? "IMPs" : (language=="de" ? "Prozent" : "Percentage");
 
 	var boards = g_travellers.event.board;
+	if (!isIndividual()) showPairHighCardPoints(boards,g_hands.boards,info);
 
 	document.getElementById("scPlayerNames2").textContent = isIndividual() ?
 		info.player1 + " - " + (language=="de" ? "Spieler " : "Player ") + g_hands.pair_number :

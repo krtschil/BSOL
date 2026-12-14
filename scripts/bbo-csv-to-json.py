@@ -160,7 +160,7 @@ def participants(ranking_rows, traveller_rows):
             if len(names) == 1:
                 names = (names[0], "")
         score = number(row.get("Score", ""))
-        result.append({
+        participant = {
             "pair_number": number(pair),
             "place": str(number(row.get("#Rank", ""))),
             "total_score": str(score),
@@ -170,7 +170,10 @@ def participants(ranking_rows, traveller_rows):
                 {"player_name": names[0]},
                 {"player_name": names[1]},
             ],
-        })
+        }
+        if "BBO Pts" in row:
+            participant["bbo_points"] = str(number(row["BBO Pts"]))
+        result.append(participant)
     return result
 
 

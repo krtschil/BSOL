@@ -205,6 +205,17 @@ test("pair ranking shows MP and one decimal percent without changing IMP or team
 	context.setupRanking(true);
 	assert.equal(table.rows[4].cells[3].textContent, "60.0");
 	pairs[1].total_score = "100";
+	pairs[0].bbo_points = "2.2";
+	pairs[1].bbo_points = "0";
+	context.g_travellers.event.participants.pair = pairs;
+	context.language = "de";
+	context.setupRanking(true);
+	assert.equal(table.rows[0].cells[5].textContent, "BBO Punkte");
+	assert.equal(table.rows[2].cells[5].textContent, "2.2");
+	assert.equal(table.rows[4].cells[5].textContent, "");
+	delete pairs[0].bbo_points;
+	delete pairs[1].bbo_points;
+	context.language = "en";
 	delete context.g_travellers.event.ranking_method;
 	context.g_validPercentageFields = false;
 	context.g_scoring = "IMP";

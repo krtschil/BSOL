@@ -323,6 +323,8 @@ export function getRankingInfo()
 			data.percentage = pairs[i].percentage;
 			data.total_score = pairs[i].total_score;
 			data.club_points = pairs[i].club_points;
+			if (Object.prototype.hasOwnProperty.call(pairs[i],"bbo_points"))
+				data.bbo_points = pairs[i].bbo_points;
 
 			if ((pairs[i].direction)=="N")
 				data.direction = 1;
@@ -880,8 +882,10 @@ export function setupRankingTable(table,dir,rankInfo,winners)
 				row.cells[3].style.textAlign = "right";
 				row.cells[4].textContent = pairs[i].percentage==="" ? "" : Number(pairs[i].percentage).toFixed(1);
 				row.cells[4].style.textAlign = "right";
-				const clubPoints = Number(pairs[i].club_points);
-				row.cells[5].textContent = Number.isFinite(clubPoints) && clubPoints!==0 ? String(pairs[i].club_points) : "";
+				const awardPoints = Object.prototype.hasOwnProperty.call(pairs[i],"bbo_points")
+					? pairs[i].bbo_points : pairs[i].club_points;
+				const points = Number(awardPoints);
+				row.cells[5].textContent = Number.isFinite(points) && points!==0 ? String(awardPoints) : "";
 				row.cells[5].style.textAlign = "right";
 			}
 			else
@@ -1484,10 +1488,15 @@ export function setupRanking(keepScrollSetting)
 		mpHeader.textContent = "MP";
 		rows[0].insertBefore(mpHeader, rows[0].cells[3]);
 		rows[0].cells[4].colSpan = 1;
-		const clubPointsHeader = document.createElement("th");
-		clubPointsHeader.textContent = "CP";
-		clubPointsHeader.title = language=="de" ? "Clubpunkte" : "Club points";
-		rows[0].insertBefore(clubPointsHeader, rows[0].cells[5]);
+		const awardHeader = document.createElement("th");
+		const hasBboPoints = g_travellers.event.participants.pair.some(pair =>
+			Object.prototype.hasOwnProperty.call(pair,"bbo_points"));
+		awardHeader.textContent = hasBboPoints
+			? (language=="de" ? "BBO Punkte" : "BBO Pts")
+			: "CP";
+		awardHeader.title = hasBboPoints ? (language=="de" ? "BBO Punkte" : "BBO Points") :
+			(language=="de" ? "Clubpunkte" : "Club points");
+		rows[0].insertBefore(awardHeader, rows[0].cells[5]);
 		const percentageBarHeader = document.createElement("th");
 		rows[0].insertBefore(percentageBarHeader, rows[0].cells[6]);
 		cellOffset = 2;

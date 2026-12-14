@@ -56,6 +56,8 @@ test("BBO Extractor CSV converts to BSOL Traveller JSON", () => {
 		{ player_name: "North One" },
 		{ player_name: "South One" },
 	]);
+	assert.equal(event.participants.pair[0].bbo_points, "2.2");
+	assert.equal(event.participants.pair[1].bbo_points, "1.7");
 
 	assert.equal(event.board.length, 3);
 	const played = event.board[0].traveller_line[0];

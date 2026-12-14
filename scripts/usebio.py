@@ -131,6 +131,8 @@ def to_xml(result):
             participant_notes = ()
         if pair.get("club_points") not in (None, ""):
             participant_notes += ("club_points",)
+        if "bbo_points" in pair:
+            participant_notes += ("bbo_points",)
         notes(participant, pair, participant_notes)
         for player in players:
             element(participant if individual else ET.SubElement(participant, "PLAYER"),

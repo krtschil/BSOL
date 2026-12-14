@@ -187,6 +187,8 @@ for (const [fixture, scoring, pointsTag] of [
 			assert.match(xml, /<PLAYER>\s*<PLAYER_NAME>/);
 			assert.match(xml, /<LIN_DATA>/);
 			assert.match(xml, /<NOTES>BSOL:\{"lindata":/);
+			if (original.participants.pair.some(pair => pair.bbo_points))
+				assert.match(xml, /"bbo_points":\s*"2\.2"/);
 			const xmlLindata = JSON.parse(python(`
 import json, sys, xml.etree.ElementTree as ET
 root = ET.fromstring(sys.stdin.read())
